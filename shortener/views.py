@@ -1,0 +1,24 @@
+from django.shortcuts import render
+import random, string
+from django.shortcuts import render, redirect, get_object_or_404
+from .models import URL
+# Create your views here.
+
+
+
+def generate_code(length=6):
+    return ''.join(random.choices(string.ascii_letters + string.digits, k=length))
+
+def home(request):
+    short_url = None
+    if request.method == "POST":
+        long_url = request.POST.get("long_url")
+        code = generate_code()
+        URL.objects.create(long_url=long_url, short_code=code)
+        short_url = request.build_absolute_uri('/') + code
+    return render(request, "home.html", {"short_url": short_url})
+
+def redirect_url(request, code):
+    url = get_object_or_404(URL, short_code=code)
+    return redirect(url.long_url)
+
